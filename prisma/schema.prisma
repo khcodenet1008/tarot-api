@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum ArcanaType {
+  MAJOR
+  MINOR
+}
+
+enum Suit {
+  WANDS
+  CUPS
+  SWORDS
+  PENTACLES
+}
+
+model Card {
+  id                    String       @id
+  name                  String       @unique
+  arcanaType            ArcanaType   @map("arcana_type")
+  suit                  Suit?
+  meaningUpright        String       @map("meaning_upright") @db.Text
+  meaningReversed       String       @map("meaning_reversed") @db.Text
+  simpleMeaningUpright  String       @map("simple_meaning_upright") @db.Text
+  simpleMeaningReversed String       @map("simple_meaning_reversed") @db.Text
+  uprightKeywords       String[]     @default([]) @map("upright_keywords")
+  reversedKeywords      String[]     @default([]) @map("reversed_keywords")
+  sourceName            String?      @map("source_name")
+  sourceUrl             String?      @map("source_url")
+  sources               CardSource[]
+
+  @@index([arcanaType])
+  @@index([suit])
+  @@map("cards")
+}
+
+model CardSource {
+  id               String   @id @default(cuid())
+  cardId           String   @map("card_id")
+  sourceKey        String   @map("source_key")
+  sourceTitle      String   @map("source_title")
+  author           String?
+  publisher        String?
+  sourceLocator    String?  @map("source_locator")
+  uprightKeywords  String[] @default([]) @map("upright_keywords")
+  reversedKeywords String[] @default([]) @map("reversed_keywords")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+  card             Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@unique([cardId, sourceKey])
+  @@index([sourceKey])
+  @@map("card_sources")
+}
+
+model ReadingOutcome {
+  id             String   @id @default(cuid())
+  combinationKey String   @unique @map("combination_key")
+  spreadType     Int      @map("spread_type")
+  cardIds        String[] @map("card_ids")
+  orientations   String[]
+  combinedResult String   @map("combined_result") @db.Text
+  source         String?
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@index([spreadType])
+  @@map("reading_outcomes")
+}
+
+model Reading {
+  id               String   @id @default(cuid())
+  spreadType       Int      @map("spread_type")
+  drawnCards       String[] @map("drawn_cards")
+  cardOrientations Json?    @map("card_orientations")
+  combinedResult   String   @map("combined_result") @db.Text
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([spreadType, createdAt])
+  @@map("readings")
+}
