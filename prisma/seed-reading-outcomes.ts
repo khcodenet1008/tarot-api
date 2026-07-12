@@ -25,8 +25,8 @@ async function main() {
   const spreads = parseSpreads();
   const oneCardMode = (process.env.OUTCOME_ONE_CARD_MODE ?? "both") as OneCardMode;
   if (!["both", "upright", "alternating"].includes(oneCardMode)) throw new Error("Invalid OUTCOME_ONE_CARD_MODE");
-  const count3 = integerEnv("OUTCOME_COUNT_3", 1_000_000);
-  const count5 = integerEnv("OUTCOME_COUNT_5", 1_000_000);
+  const count3 = integerEnv("OUTCOME_COUNT_3", 500_000);
+  const count5 = integerEnv("OUTCOME_COUNT_5", 500_000);
   const start3 = integerEnv("OUTCOME_START_3", 0);
   const start5 = integerEnv("OUTCOME_START_5", 0);
   const batchSize = integerEnv("OUTCOME_BATCH_SIZE", 500);
